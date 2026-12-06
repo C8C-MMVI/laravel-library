@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 import CategoryList from '../components/categories/CategoryList';
 import CategoryForm from '../components/categories/CategoryForm';
@@ -12,6 +13,9 @@ import DeleteCategoryModal from '../components/categories/DeleteCategoryModal';
 function Categories() {
     const navigate = useNavigate();
     const { id } = useParams();
+    const { user } = useAuth();
+
+    const isAdmin = user?.role === 'admin';
 
     const [categories, setCategories] = useState([]);
     const [books, setBooks] = useState([]);
@@ -54,16 +58,22 @@ function Categories() {
     );
 
     const handleAdd = () => {
+        if (!isAdmin) return;
+
         setEditingCategory(null);
         setShowForm(true);
     };
 
     const handleEdit = (category) => {
+        if (!isAdmin) return;
+
         setEditingCategory(category);
         setShowForm(true);
     };
 
     const handleSave = async (formData) => {
+        if (!isAdmin) return;
+
         try {
             setSaving(true);
 
@@ -85,7 +95,7 @@ function Categories() {
     };
 
     const handleDelete = async () => {
-        if (!deletingCategory) return;
+        if (!isAdmin || !deletingCategory) return;
 
         try {
             setDeleting(true);
@@ -122,13 +132,14 @@ function Categories() {
                         category={selectedCategory}
                         books={books}
                         onBack={() => navigate('/categories')}
-                        onEdit={handleEdit}
+                        onEdit={isAdmin ? handleEdit : undefined}
                     />
                 ) : (
                     <div>
                         <div className="alert alert-warning">
                             Category not found.
                         </div>
+
                         <button
                             className="btn btn-primary"
                             onClick={() => navigate('/categories')}
@@ -141,19 +152,21 @@ function Categories() {
                 <>
                     <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                         <div>
-                            <h2>My Categories</h2>
+                            <h2>Categories</h2>
                             <p className="page-description mb-0">
-                                Organize your books into categories.
+                                Browse and organize your books by category.
                             </p>
                         </div>
 
-                        <button
-                            className="btn btn-primary"
-                            onClick={handleAdd}
-                        >
-                            <i className="bi bi-plus-lg me-2"></i>
-                            Add Category
-                        </button>
+                        {isAdmin && (
+                            <button
+                                className="btn btn-primary"
+                                onClick={handleAdd}
+                            >
+                                <i className="bi bi-plus-lg me-2"></i>
+                                Add Category
+                            </button>
+                        )}
                     </div>
 
                     <CategoryList
@@ -161,13 +174,13 @@ function Categories() {
                         onView={(category) =>
                             navigate(`/categories/${category.id}`)
                         }
-                        onEdit={handleEdit}
-                        onDelete={setDeletingCategory}
+                        onEdit={isAdmin ? handleEdit : undefined}
+                        onDelete={isAdmin ? setDeletingCategory : undefined}
                     />
                 </>
             )}
 
-            {showForm && (
+            {isAdmin && showForm && (
                 <div
                     className="modal d-block"
                     tabIndex="-1"
@@ -203,12 +216,14 @@ function Categories() {
                 </div>
             )}
 
-            <DeleteCategoryModal
-                category={deletingCategory}
-                onConfirm={handleDelete}
-                onCancel={() => setDeletingCategory(null)}
-                deleting={deleting}
-            />
+            {isAdmin && (
+                <DeleteCategoryModal
+                    category={deletingCategory}
+                    onConfirm={handleDelete}
+                    onCancel={() => setDeletingCategory(null)}
+                    deleting={deleting}
+                />
+            )}
         </div>
     );
 }

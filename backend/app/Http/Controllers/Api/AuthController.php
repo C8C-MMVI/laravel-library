@@ -10,7 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function register(Request $request)
+    
+public function register(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -18,11 +19,15 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $user = User::create([
+        $user = new User([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
+
+        // Assign the default role through trusted backend logic.
+        $user->role = 'user';
+        $user->save();
 
         $token = $user->createToken('react-app')->plainTextToken;
 
@@ -32,6 +37,7 @@ class AuthController extends Controller
             'token' => $token,
         ], 201);
     }
+
 
     public function login(Request $request)
     {

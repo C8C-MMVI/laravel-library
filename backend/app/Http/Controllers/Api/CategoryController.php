@@ -10,14 +10,26 @@ use Illuminate\Http\Request;
 class CategoryController extends Controller
 {
     // Display all categories
-    public function index()
+    public function index(Request $request)
     {
-        return CategoryResource::collection(
-            Category::withCount('books')->orderBy('name')->get()
-        );
+        $query = Category::query()->orderBy('name');
+
+        if ($request->user()->role === 'admin') {
+            // Admins see the total number of books across all users.
+            $query->withCount('books');
+        } else {
+            // Regular users see only their own book counts.
+            $query->withCount([
+                'books as books_count' => function ($books) use ($request) {
+                    $books->where('user_id', $request->user()->id);
+                },
+            ]);
+        }
+
+        return CategoryResource::collection($query->get());
     }
 
-    // Store a new category
+    // Store a new category (admin only)
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -32,12 +44,47 @@ class CategoryController extends Controller
             ->setStatusCode(201);
     }
 
-    // Display a specific category
-    public function show(Category $category)
+    // Display a category and the authenticated user's books
+    public function show(Request $request, Category $category)
     {
-        return new CategoryResource(
-            $category->load('books')
-        );
+        $books = $category->books()
+            ->where('user_id', $request->user()->id)
+            ->get();
+
+        $category->setRelation('books', $books);
+
+        return new CategoryResource($category);
+    }
+
+    // Admin: display unique books and ownership frequency
+    public function booksInCategory(Category $category)
+    {
+        $groupExpression = "
+            CASE
+                WHEN isbn IS NOT NULL AND TRIM(isbn) <> ''
+                THEN CONCAT('isbn:', TRIM(isbn))
+                ELSE CONCAT(
+                    'fallback:',
+                    LOWER(TRIM(title)),
+                    '|',
+                    LOWER(TRIM(author))
+                )
+            END
+        ";
+
+        $books = $category->books()
+            ->selectRaw("
+                MIN(title) AS title,
+                MIN(isbn) AS isbn,
+                COUNT(DISTINCT user_id) AS frequency
+            ")
+            ->groupByRaw($groupExpression)
+            ->orderBy('title')
+            ->get();
+
+        return response()->json([
+            'data' => $books,
+        ]);
     }
 
     // Update a category

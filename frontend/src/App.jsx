@@ -1,6 +1,7 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-import { AuthProvider } from './context/AuthContext';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+
+import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
 import MainLayout from './layouts/MainLayout';
@@ -14,41 +15,76 @@ import Books from './pages/Books';
 import Categories from './pages/Categories';
 import Notes from './pages/Notes';
 import Home from './pages/Home';
+import AdminPage from './pages/admin/AdminPage';
+import UserManagement from './pages/admin/UserManagement';
+import AdminCategories from './pages/admin/AdminCategories';
 
 import BookForm from './components/books/BookForm';
 import BookDetails from './components/books/BookDetails';
+
+// Admin-only access
+function AdminRoute() {
+    const { user } = useAuth();
+
+    if (user?.role !== 'admin') {
+        return <Navigate to="/dashboard" replace />;
+    }
+
+    return <Outlet />;
+}
+
+// Regular-user-only access
+function UserRoute() {
+    const { user } = useAuth();
+
+    if (user?.role !== 'user') {
+        return <Navigate to="/admin" replace />;
+    }
+
+    return <Outlet />;
+}
 
 function App() {
     return (
         <AuthProvider>
             <BrowserRouter>
                 <Routes>
-                    {/* Public Landing Page */}
+                    {/* Public Pages */}
                     <Route path="/" element={<LandingPage />} />
-
-                    {/* Public Authentication Pages */}
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
 
-                    {/* Protected Library Pages */}
+                    {/* Authenticated Pages */}
                     <Route element={<ProtectedRoute />}>
                         <Route element={<MainLayout />}>
-                            <Route path="/home" element={<Home />} />
-                            <Route path="/dashboard" element={<Dashboard />} />
 
-                            {/* Books */}
-                            <Route path="/books" element={<Books />} />
-                            <Route path="/books/create" element={<BookForm />} />
-                            <Route path="/books/:id" element={<BookDetails />} />
-                            <Route path="/books/:id/edit" element={<BookForm />} />
+                            {/* Regular User Pages */}
+                            <Route element={<UserRoute />}>
+                                <Route path="/home" element={<Home />} />
+                                <Route path="/dashboard" element={<Dashboard />} />
 
-                            {/* Categories */}
-                            <Route path="/categories" element={<Categories />} />
-                            <Route path="/categories/:id" element={<Categories />} />
+                                {/* Books */}
+                                <Route path="/books" element={<Books />} />
+                                <Route path="/books/create" element={<BookForm />} />
+                                <Route path="/books/:id" element={<BookDetails />} />
+                                <Route path="/books/:id/edit" element={<BookForm />} />
 
-                            {/* Notes */}
-                            <Route path="/notes" element={<Notes />} />
-                            <Route path="/notes/:id" element={<Notes />} />
+                                {/* Categories */}
+                                <Route path="/categories" element={<Categories />} />
+                                <Route path="/categories/:id" element={<Categories />} />
+
+                                {/* Notes */}
+                                <Route path="/notes" element={<Notes />} />
+                                <Route path="/notes/:id" element={<Notes />} />
+                            </Route>
+
+                            {/* Admin-only Pages */}
+                            <Route element={<AdminRoute />}>
+                                <Route path="/admin" element={<AdminPage />} />
+                                <Route path="/admin/users" element={<UserManagement />} />
+                                <Route path="/admin/categories" element={<AdminCategories />} />
+                            </Route>
+
                         </Route>
                     </Route>
                 </Routes>

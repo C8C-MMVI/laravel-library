@@ -98,24 +98,25 @@ function Dashboard() {
                 </div>
             ) : (
                 <>
+                    
                     {/* Statistics */}
-                    <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                         {statistics.map((item) => (
                             <div
                                 key={item.title}
-                                className="group rounded-2xl border border-[#DFD1BE] bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
+                                className="group rounded-2xl border border-[#DFD1BE] bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
                             >
-                                <div className="flex items-center gap-4">
-                                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#E9DDC9] text-[#76513C] transition group-hover:bg-[#A77B55] group-hover:text-white">
-                                        <i className={`bi ${item.icon} text-2xl`}></i>
+                                <div className="flex items-center gap-3">
+                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E9DDC9] text-[#76513C] transition group-hover:bg-[#A77B55] group-hover:text-white">
+                                        <i className={`bi ${item.icon} text-xl`}></i>
                                     </div>
 
-                                    <div>
-                                        <p className="text-sm font-medium text-[#887665]">
+                                    <div className="flex flex-col gap-0">
+                                        <p className="mb-0 text-sm font-medium text-[#887665]">
                                             {item.title}
                                         </p>
 
-                                        <h3 className="mt-1 text-3xl font-bold text-[#4B3025]">
+                                        <h3 className="m-0 text-3xl font-bold leading-tight text-[#4B3025]">
                                             {item.count}
                                         </h3>
                                     </div>

@@ -8,7 +8,9 @@ function CategoryList({ categories, onView, onEdit, onDelete }) {
                 <i className="bi bi-bookmarks empty-icon"></i>
                 <h5 className="mt-3">No Categories Yet</h5>
                 <p className="text-muted">
-                    Start organizing your library by creating your first category.
+                    {onEdit
+                        ? 'Start organizing your library by creating your first category.'
+                        : 'There are currently no categories available.'}
                 </p>
             </div>
         );
