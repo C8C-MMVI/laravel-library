@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\events\BookChanged;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\BookResource;
 use Illuminate\Http\Request;
@@ -39,6 +40,12 @@ class BookController extends Controller
         ]);
 
         $book = $request->user()->books()->create($validated);
+
+        event(new BookChanged(
+            $book->id,
+            $request->user()->id,
+            'created'
+        ));
 
         return (new BookResource($book->load('category')))
             ->response()
@@ -80,6 +87,12 @@ class BookController extends Controller
 
         $book->update($validated);
 
+        event(new BookChanged(
+            $book->id,
+            $request->user()->id,
+            'updated'
+        ));
+
         return new BookResource($book->load('category'));
     }
 
@@ -90,7 +103,17 @@ class BookController extends Controller
             ->books()
             ->findOrFail($id);
 
+        $bookId = $book->id;
+        $userId = $request->user()->id;
+        
+
         $book->delete();
+
+        event(new BookChanged(
+            $bookId,
+            $userId,
+            'deleted'
+        ));
 
         return response()->json([
             'message' => 'Book deleted successfully.'

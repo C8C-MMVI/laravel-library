@@ -1,10 +1,12 @@
-
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {useAuth} from '../context/AuthContext';
+import echo from '../lib/echo';
 import api from '../services/api';
 
 function Books() {
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     const [books, setBooks] = useState([]);
     const [categories, setCategories] = useState([]);
@@ -13,9 +15,12 @@ function Books() {
     const [error, setError] = useState('');
     const [deletingId, setDeletingId] = useState(null);
 
-    const fetchBooks = async () => {
+    const fetchBooks = useCallback(async ({ showLoading = true } = {}) => {
         try {
-            setLoading(true);
+            if (showLoading) {
+                setLoading(true);
+            }
+
             setError('');
 
             const [booksResponse, categoriesResponse] = await Promise.all([
@@ -29,13 +34,35 @@ function Books() {
             console.error(err);
             setError('Unable to load books. Please check your API connection.');
         } finally {
-            setLoading(false);
+            if (showLoading) {
+                setLoading(false);
+            }
         }
-    };
+    }, []);
 
+    // Initial book and category loading
     useEffect(() => {
         fetchBooks();
-    }, []);
+    }, [fetchBooks]);
+
+    // Listen for changes to this user's books
+    useEffect(() => {
+        if (!user?.id) return;
+
+        const channelName = `books.${user.id}`;
+
+        echo.private(channelName)
+            .listen('.book.changed', (event) => {
+                if(Number(event.user_id) !== Number(user.id)) return; // Ignore events not related to the current user
+
+                console.log('Book event received:', event);
+                fetchBooks({ showLoading: false });
+            });
+
+        return () => {
+            echo.leave(channelName);
+        };
+    }, [user?.id, fetchBooks]);
 
     const getCategoryName = (categoryId) => {
         const category = categories.find(
