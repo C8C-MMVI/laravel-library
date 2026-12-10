@@ -27,6 +27,7 @@ class BookController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'author' => 'required|string|max:255',
+            'book_type' => 'required|in:Fiction,Nonfiction',
             'isbn' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
             'publisher' => 'nullable|string|max:255',
@@ -73,6 +74,7 @@ class BookController extends Controller
         $validated = $request->validate([
             'title' => 'sometimes|required|string|max:255',
             'author' => 'sometimes|required|string|max:255',
+            'book_type' => 'sometimes|required|in:Fiction,Nonfiction',
             'isbn' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
             'publisher' => 'nullable|string|max:255',

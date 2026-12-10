@@ -160,6 +160,7 @@ function Books() {
                                     <tr>
                                         <th>Title</th>
                                         <th>Author</th>
+                                        <th>Book Type</th>
                                         <th>Category</th>
                                         <th>Status</th>
                                         <th>Rating</th>
@@ -180,6 +181,8 @@ function Books() {
                                             </td>
 
                                             <td>{book.author}</td>
+
+                                            <td>{book.book_type}</td>
 
                                             <td>
                                                 {getCategoryName(book.category_id)}

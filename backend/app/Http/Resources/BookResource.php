@@ -13,6 +13,7 @@ class BookResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'author' => $this->author,
+            'book_type' => $this->book_type,
             'isbn' => $this->isbn,
             'category_id' => $this->category_id,
             'publisher' => $this->publisher,

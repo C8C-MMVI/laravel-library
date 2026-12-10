@@ -18,6 +18,7 @@ function BookForm() {
     const [form, setForm] = useState({
         title: '',
         author: '',
+        book_type: '',
         isbn: '',
         category_id: '',
         publisher: '',
@@ -43,6 +44,7 @@ function BookForm() {
                     setForm({
                         title: book.title || '',
                         author: book.author || '',
+                        book_type: book.book_type || '',
                         isbn: book.isbn || '',
                         category_id: book.category_id || '',
                         publisher: book.publisher || '',
@@ -211,6 +213,27 @@ function BookForm() {
                                     value={form.isbn}
                                     onChange={handleChange}
                                 />
+                            </div>
+
+                            <div className="col-md-6">
+                                <label className="form-label">Book Type *</label>
+                                <select
+                                    name="book_type"
+                                    className={`form-select ${fieldError('book_type') ? 'is-invalid' : ''}`}
+                                    value={form.book_type}
+                                    onChange={handleChange}
+                                    required
+                                >
+                                    <option value="">Select Book Type</option>
+                                    <option value="Fiction">Fiction</option>
+                                    <option value="Nonfiction">Nonfiction</option>
+                                </select>
+
+                                {fieldError('book_type') && (
+                                    <div className="invalid-feedback">
+                                        {fieldError('book_type')}
+                                    </div>
+                                )}
                             </div>
 
                             <div className="col-md-6">
