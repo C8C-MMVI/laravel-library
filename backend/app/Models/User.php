@@ -41,4 +41,9 @@ class User extends Authenticatable
     {
         return $this->role === 'user';
     }
+
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class);
+    }
 }

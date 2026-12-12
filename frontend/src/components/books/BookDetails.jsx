@@ -8,7 +8,6 @@ function BookDetails() {
     const navigate = useNavigate();
 
     const [book, setBook] = useState(null);
-    const [category, setCategory] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [imageError, setImageError] = useState(false);
@@ -16,21 +15,8 @@ function BookDetails() {
     useEffect(() => {
         const fetchBookDetails = async () => {
             try {
-                const [bookResponse, categoryResponse] = await Promise.all([
-                    api.get(`/books/${id}`),
-                    api.get('/categories'),
-                ]);
-
-                const bookData = bookResponse.data.data;
-                const categoryData = categoryResponse.data.data || [];
-
-                setBook(bookData);
-
-                const matchedCategory = categoryData.find(
-                    (item) => String(item.id) === String(bookData.category_id)
-                );
-
-                setCategory(matchedCategory || null);
+                const response = await api.get(`/books/${id}`);
+                setBook(response.data.data);
             } catch (err) {
                 console.error(err);
                 setError('Unable to load book details.');
@@ -64,7 +50,6 @@ function BookDetails() {
 
     const formatDate = (date) => {
         if (!date) return 'Not specified';
-
         return new Date(`${date}T00:00:00`).toLocaleDateString();
     };
 
@@ -165,9 +150,15 @@ function BookDetails() {
                                     {book.status}
                                 </span>
 
-                                {category && (
+                                {book.book_type && (
                                     <span className="badge bg-parchment text-wood fs-6">
-                                        {category.name}
+                                        {book.book_type}
+                                    </span>
+                                )}
+
+                                {book.category?.name && (
+                                    <span className="badge bg-parchment text-wood fs-6">
+                                        {book.category.name}
                                     </span>
                                 )}
                             </div>
@@ -176,14 +167,12 @@ function BookDetails() {
                                 <div className="col-sm-6">
                                     <strong>Rating</strong>
                                     <p className="mb-0">
-                                        {book.rating
-                                            ? (
-                                                <>
-                                                    <i className="bi bi-star-fill text-warning me-1"></i>
-                                                    {book.rating}/5
-                                                </>
-                                            )
-                                            : 'Not rated'}
+                                        {book.rating ? (
+                                            <>
+                                                <i className="bi bi-star-fill text-warning me-1"></i>
+                                                {book.rating}/5
+                                            </>
+                                        ) : 'Not rated'}
                                     </p>
                                 </div>
 
@@ -261,7 +250,6 @@ function BookDetails() {
                     </div>
                 </div>
             </div>
-
         </div>
     );
 }

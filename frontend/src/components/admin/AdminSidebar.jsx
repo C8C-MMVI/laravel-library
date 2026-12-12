@@ -10,6 +10,7 @@ function AdminSidebar() {
         { name: 'Admin Dashboard', path: '/admin', icon: 'bi-grid' },
         { name: 'User Management', path: '/admin/users', icon: 'bi-people' },
         { name: 'Category Management', path: '/admin/categories', icon: 'bi-collection' },
+        { name: 'Announcement Management', path: '/admin/announcements', icon: 'bi-megaphone' },
     ];
 
     const handleLogout = async () => {

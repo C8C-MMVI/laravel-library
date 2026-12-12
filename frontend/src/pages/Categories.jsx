@@ -1,8 +1,9 @@
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import api from '../services/api';
+import echo from '../lib/echo';
 import { useAuth } from '../context/AuthContext';
 
 import CategoryList from '../components/categories/CategoryList';
@@ -18,7 +19,6 @@ function Categories() {
     const isAdmin = user?.role === 'admin';
 
     const [categories, setCategories] = useState([]);
-    const [books, setBooks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
@@ -29,32 +29,54 @@ function Categories() {
     const [deletingCategory, setDeletingCategory] = useState(null);
     const [deleting, setDeleting] = useState(false);
 
-    const fetchData = async () => {
+    const fetchData = useCallback(async ({ showLoading = true } = {}) => {
         try {
-            setLoading(true);
+            if (showLoading) setLoading(true);
             setError('');
 
-            const [categoryResponse, bookResponse] = await Promise.all([
-                api.get('/categories'),
-                api.get('/books'),
-            ]);
+            const response = await api.get('/categories');
 
-            setCategories(categoryResponse.data.data || []);
-            setBooks(bookResponse.data.data || []);
+            setCategories(response.data.data || []);
         } catch (err) {
             console.error(err);
             setError('Unable to load categories. Please check your API connection.');
         } finally {
-            setLoading(false);
+            if (showLoading) setLoading(false);
         }
-    };
-
-    useEffect(() => {
-        fetchData();
     }, []);
 
+    // Initial category loading
+    useEffect(() => {
+        fetchData();
+    }, [fetchData]);
+
+    // Listen for category changes through Laravel Echo
+    useEffect(() => {
+        if (!user?.id) return;
+
+        const channelName = 'categories';
+
+        echo.private(channelName)
+            .listen('.category.changed', (event) => {
+                // Return to the category list if the category being viewed was deleted.
+                if (
+                    event.action === 'deleted' &&
+                    Number(event.category_id) === Number(id)
+                ) {
+                    navigate('/categories');
+                }
+
+                // Refresh categories without showing the loading screen.
+                fetchData({ showLoading: false });
+            });
+
+        return () => {
+            echo.leave(channelName);
+        };
+    }, [user?.id, id, navigate, fetchData]);
+
     const selectedCategory = categories.find(
-        (category) => category.id === Number(id)
+        (category) => Number(category.id) === Number(id)
     );
 
     const handleAdd = () => {
@@ -102,7 +124,7 @@ function Categories() {
 
             await api.delete(`/categories/${deletingCategory.id}`);
 
-            if (Number(id) === deletingCategory.id) {
+            if (Number(id) === Number(deletingCategory.id)) {
                 navigate('/categories');
             }
 
@@ -130,7 +152,6 @@ function Categories() {
                 selectedCategory ? (
                     <CategoryDetails
                         category={selectedCategory}
-                        books={books}
                         onBack={() => navigate('/categories')}
                         onEdit={isAdmin ? handleEdit : undefined}
                     />

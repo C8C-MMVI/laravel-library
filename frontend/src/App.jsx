@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -15,9 +14,12 @@ import Books from './pages/Books';
 import Categories from './pages/Categories';
 import Notes from './pages/Notes';
 import Home from './pages/Home';
+
 import AdminPage from './pages/admin/AdminPage';
 import UserManagement from './pages/admin/UserManagement';
 import AdminCategories from './pages/admin/AdminCategories';
+import AdminAnnouncements from './pages/admin/AdminAnnouncements';
+import AnnouncementDetails from './pages/AnnouncementDetails';
 
 import BookForm from './components/books/BookForm';
 import BookDetails from './components/books/BookDetails';
@@ -76,6 +78,9 @@ function App() {
                                 {/* Notes */}
                                 <Route path="/notes" element={<Notes />} />
                                 <Route path="/notes/:id" element={<Notes />} />
+
+                                {/* Announcements */}
+                                <Route path="/announcements/:id" element={<AnnouncementDetails />} />
                             </Route>
 
                             {/* Admin-only Pages */}
@@ -83,6 +88,7 @@ function App() {
                                 <Route path="/admin" element={<AdminPage />} />
                                 <Route path="/admin/users" element={<UserManagement />} />
                                 <Route path="/admin/categories" element={<AdminCategories />} />
+                                <Route path="/admin/announcements" element={<AdminAnnouncements />} />
                             </Route>
 
                         </Route>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Events\CategoryChanged;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
@@ -38,7 +39,7 @@ class CategoryController extends Controller
         ]);
 
         $category = Category::create($validated);
-
+        CategoryChanged::dispatch($category->id, 'created');
         return (new CategoryResource($category))
             ->response()
             ->setStatusCode(201);
@@ -97,12 +98,18 @@ class CategoryController extends Controller
 
         $category->update($validated);
 
+        CategoryChanged::dispatch($category->id, 'updated');
+
         return new CategoryResource($category);
     }
 
     // Delete a category
     public function destroy(Category $category)
     {
+        $categoryId = $category->id;
+        
+        CategoryChanged::dispatch($category->id, 'deleted');
+
         $category->delete();
 
         return response()->json([

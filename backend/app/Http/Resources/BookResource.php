@@ -16,6 +16,12 @@ class BookResource extends JsonResource
             'book_type' => $this->book_type,
             'isbn' => $this->isbn,
             'category_id' => $this->category_id,
+            'category' => $this->whenLoaded('category', function () {
+                return $this->category ? [
+                    'id' => $this->category->id,
+                    'name' => $this->category->name,
+                ] : null;
+            }),
             'publisher' => $this->publisher,
             'publication_year' => $this->publication_year,
             'description' => $this->description,

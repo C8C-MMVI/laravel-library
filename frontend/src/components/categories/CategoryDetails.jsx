@@ -1,8 +1,31 @@
 
-function CategoryDetails({ category, books, onBack, onEdit }) {
-    const categoryBooks = books.filter(
-        (book) => Number(book.category_id) === Number(category.id)
-    );
+import { useEffect, useState } from 'react';
+import api from '../../services/api';
+
+function CategoryDetails({ category, onBack, onEdit }) {
+    const [categoryBooks, setCategoryBooks] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        const fetchCategoryBooks = async () => {
+            try {
+                setLoading(true);
+                setError('');
+
+                const response = await api.get(`/categories/${category.id}`);
+
+                setCategoryBooks(response.data.data.books || []);
+            } catch (err) {
+                console.error(err);
+                setError('Unable to load books in this category.');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchCategoryBooks();
+    }, [category.id]);
 
     return (
         <div>
@@ -30,7 +53,7 @@ function CategoryDetails({ category, books, onBack, onEdit }) {
                             </p>
 
                             <span className="badge bg-parchment text-wood">
-                                {categoryBooks.length} Books
+                                {loading ? 'Loading...' : `${categoryBooks.length} Books`}
                             </span>
                         </div>
 
@@ -52,7 +75,15 @@ function CategoryDetails({ category, books, onBack, onEdit }) {
                 <div className="card-body p-3">
                     <h4 className="mb-2">Books in This Category</h4>
 
-                    {categoryBooks.length === 0 ? (
+                    {loading ? (
+                        <p className="text-muted mb-0">
+                            Loading books...
+                        </p>
+                    ) : error ? (
+                        <div className="alert alert-danger mb-0">
+                            {error}
+                        </div>
+                    ) : categoryBooks.length === 0 ? (
                         <div className="text-center py-3">
                             <i className="bi bi-book empty-icon"></i>
 

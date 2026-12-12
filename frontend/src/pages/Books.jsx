@@ -66,7 +66,7 @@ function Books() {
 
     const getCategoryName = (categoryId) => {
         const category = categories.find(
-            (category) => category.id === categoryId
+            (category) => Number(category.id) === Number(categoryId)
         );
 
         return category ? category.name : 'Uncategorized';

@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../services/api';
+import echo from '../../lib/echo';
 
 function BookForm() {
     const navigate = useNavigate();
@@ -67,6 +67,37 @@ function BookForm() {
 
         fetchFormData();
     }, [id, isEditing]);
+
+    useEffect(() => {
+        const channelName = 'categories';
+
+        echo.private(channelName)
+            .listen('.category.changed', async (event) => {
+                try {
+                    // Refresh the category dropdown.
+                    const response = await api.get('/categories');
+
+                    setCategories(response.data.data || []);
+
+                    // Clear the selected category if it was deleted.
+                    if (event.action === 'deleted') {
+                        setForm((previous) => ({
+                            ...previous,
+                            category_id:
+                                Number(previous.category_id) === Number(event.category_id)
+                                    ? ''
+                                    : previous.category_id,
+                        }));
+                    }
+                } catch (err) {
+                    console.error('Unable to refresh categories:', err);
+                }
+            });
+
+        return () => {
+            echo.leave(channelName);
+        };
+    }, []);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
